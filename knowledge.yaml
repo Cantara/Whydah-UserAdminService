@@ -1,5 +1,5 @@
 kcp_version: "0.26"
-updated: "2026-06-20"
+updated: "2026-12-11"
 language: en
 license: "Apache-2.0"
 indexing: private
@@ -37,6 +37,125 @@ units:
     name: Whydah STS Integration
     type: component
     description: Integration layer with the Whydah Security Token Service for token validation.
+
+  # The 23 units below are governed-knowledge pointers into .claude/skills/ — one per
+  # skill authored for this repo in the 2026-12 scoping pass. `type: skill` is new to
+  # this manifest; the four units above predate it and keep their existing shape.
+  - id: uas-admin-sdk-version-bump-gotcha
+    name: Whydah-Admin-SDK Version Bump Gotcha
+    type: skill
+    description: Why whydah.admin.sdk.version is pinned to 3.1.8+ in pom.xml, the apostrophe/diacritic name-rejection bug it fixes, and why the fix must be an SDK bump, not a direct Whydah-TypeLib pin.
+    path: .claude/skills/uas-admin-sdk-version-bump-gotcha/SKILL.md
+  - id: uas-apperrorcode-catalog
+    name: AppErrorCode Catalog
+    type: skill
+    description: Catalogs AppExceptionCode's numeric ranges (8000s app-specific vs 9990s generic MISC) and the convention for naming, picking a status, and wiring a new code.
+    path: .claude/skills/uas-apperrorcode-catalog/SKILL.md
+  - id: uas-application-cache-storage
+    name: Application Cache Storage
+    type: skill
+    description: Staleness/sizing behavior of ApplicationCacheStorage's scheduler-refreshed Application list and CredentialStore's bounded LRU caches, including the up-to-~150s (or never) lag before a UIB-side app change reaches authorization decisions.
+    path: .claude/skills/uas-application-cache-storage/SKILL.md
+  - id: uas-authorization-tiers
+    name: Authorization Tiers
+    type: skill
+    description: The three authorization tiers WhydahRoleCheckUtil checks (internal isWhydahAdmin, 3rd-party isWhydahUASAccess + WhydahUserAdmin role, hardcoded UAWA app id) and where callers skip or extend the chain.
+    path: .claude/skills/uas-authorization-tiers/SKILL.md
+  - id: uas-config-property-precedence
+    name: Config Property Precedence
+    type: skill
+    description: UAS's two independent Spring property-loading mechanisms, which have OPPOSITE override precedence between ./useradminservice_override.properties and ./config/useradminservice_override.properties.
+    path: .claude/skills/uas-config-property-precedence/SKILL.md
+  - id: uas-credentialstore-was2-lifecycle
+    name: CredentialStore WAS2 Lifecycle
+    type: skill
+    description: CredentialStore's static WhydahApplicationSession2Singleton lifecycle, and the bug where several public methods treat "no active session" as valid instead of failing closed.
+    path: .claude/skills/uas-credentialstore-was2-lifecycle/SKILL.md
+  - id: uas-dependency-pinning-and-enforcer
+    name: Dependency Pinning and the Enforcer
+    type: skill
+    description: pom.xml's single-sourced logging/Netty dependencyManagement blocks and the enforce-logging-sanity maven-enforcer rule that fails the build on version drift.
+    path: .claude/skills/uas-dependency-pinning-and-enforcer/SKILL.md
+  - id: uas-dual-package-user-application-split
+    name: Singular vs Plural Package Split
+    type: skill
+    description: Why user/ vs users/ and application/ vs applications/ (each with its own uib/ subpackage) are a deliberate single-resource/collection split, not a duplication bug.
+    path: .claude/skills/uas-dual-package-user-application-split/SKILL.md
+  - id: uas-email-subsystem-smtp-vs-msgraph
+    name: "Email Subsystem: SMTP vs MS Graph"
+    type: skill
+    description: MailService's runtime choice between legacy SMTP (javax.mail) and MsGraphMailSender (OAuth2 client-credentials), the config knobs that decide which wins, and each sender's distinct failure behavior.
+    path: .claude/skills/uas-email-subsystem-smtp-vs-msgraph/SKILL.md
+  - id: uas-knowledge-yaml-drift
+    name: knowledge.yaml Drift
+    type: skill
+    description: Concrete drifts in this repo's own knowledge.yaml (version vs pom.xml, stale unit paths, kcp_version disagreeing with AGENTS.md/llms.txt) found in a 2026-12 scoping pass, with a verification checklist.
+    path: .claude/skills/uas-knowledge-yaml-drift/SKILL.md
+  - id: uas-legacy-ci-travis-vs-github-actions
+    name: Legacy Travis vs GitHub Actions CI
+    type: skill
+    description: Which CI is actually live (GitHub Actions sign-kcp.yml + Renovate, plus an external Jenkins build) versus dead (.travis.yml, untouched since 2019, incompatible with the Java 21 build).
+    path: .claude/skills/uas-legacy-ci-travis-vs-github-actions/SKILL.md
+  - id: uas-logging-bootstrap-order
+    name: Logging Bootstrap Order
+    type: skill
+    description: The exact order of MainWithJetty's static-initializer logging setup (reset JUL, remove root handlers, install SLF4JBridgeHandler, then set JUL root level) and why reordering any two lines silently drops startup log output.
+    path: .claude/skills/uas-logging-bootstrap-order/SKILL.md
+  - id: uas-operational-scripts-legacy-deploy
+    name: Legacy Operational Scripts
+    type: skill
+    description: What scripts/create-service.sh, update-service.sh, start-service.sh and sync_upstream.sh actually do (2017-era bare-metal EC2 provisioning, a direct-merge-and-push from the old altran fork) and why none should be used as a template for a new deploy path.
+    path: .claude/skills/uas-operational-scripts-legacy-deploy/SKILL.md
+  - id: uas-packaging-shade-vs-appassembler
+    name: "Packaging: Shade vs Appassembler"
+    type: skill
+    description: The two build outputs produced from the same Main-Class (net.whydah.admin.MainWithJetty) — a shaded uber-jar and an appassembler Windows-service wrapper — and which one the repo's deploy scripts actually consume.
+    path: .claude/skills/uas-packaging-shade-vs-appassembler/SKILL.md
+  - id: uas-password-reset-flow
+    name: Password Reset/Change Flow
+    type: skill
+    description: The two unrelated password-change paths — PasswordController's self-service email-token flow and PasswordResource's uid-based proxy to UIB — and how each maps to its own SecurityFilter ACL entry.
+    path: .claude/skills/uas-password-reset-flow/SKILL.md
+  - id: uas-security-filter-acl-patterns
+    name: SecurityFilter ACL Patterns
+    type: skill
+    description: SecurityFilter's regex-based per-path ACL that decides which paths skip userTokenId validation, and its default-deny fallback.
+    path: .claude/skills/uas-security-filter-acl-patterns/SKILL.md
+  - id: uas-sentinel-autofix-changelog-convention
+    name: Sentinel Auto-fix Changelog Convention
+    type: skill
+    description: CHANGELOG.md entries are written by an automated "Sentinel auto-fix" pipeline from ephemeral issue-retry files, not by humans doing release notes.
+    path: .claude/skills/uas-sentinel-autofix-changelog-convention/SKILL.md
+  - id: uas-signup-createlogon-flow
+    name: Signup / CreateLogon Flow
+    type: skill
+    description: The self-service/third-party signup flow in net.whydah.admin.createlogon — the XML /createandlogon endpoint vs the JSON /signup endpoints, default-role assignment, and real bugs in the reset-password/notification path.
+    path: .claude/skills/uas-signup-createlogon-flow/SKILL.md
+  - id: uas-spring-jersey-di-wiring
+    name: Spring + Jersey DI Wiring
+    type: skill
+    description: How DI actually works in UAS — mixed Spring XML plus annotation-driven beans, bridged into Jersey/HK2 by JerseyApplication and JerseyBindings — with no Spring Boot anywhere.
+    path: .claude/skills/uas-spring-jersey-di-wiring/SKILL.md
+  - id: uas-stubbed-applications-repository
+    name: Stubbed Applications Repository
+    type: skill
+    description: StubbedApplicationsRepository and its hardcoded stubbedData JSON files — a static, in-memory stand-in for real UIB application data.
+    path: .claude/skills/uas-stubbed-applications-repository/SKILL.md
+  - id: uas-test-frameworks-mixed-testng-junit5
+    name: Mixed TestNG / JUnit 5 Test Frameworks
+    type: skill
+    description: Which runner (TestNG vs JUnit 5 Jupiter) actually executes each test class, flags test-looking classes that never run, and gives the Maven commands to run one test or one kind.
+    path: .claude/skills/uas-test-frameworks-mixed-testng-junit5/SKILL.md
+  - id: uas-uib-connection-command-pattern
+    name: UIB Connection Command Pattern
+    type: skill
+    description: The UibXConnection family as UAS's one HTTP boundary to UserIdentityBackend, and the three inconsistent error-handling conventions a caller or new UIB endpoint must pick between.
+    path: .claude/skills/uas-uib-connection-command-pattern/SKILL.md
+  - id: uas-valuereporter-slack-integration
+    name: ValueReporter + Slack Integration
+    type: skill
+    description: The two ValueReporter reporting threads and the SlackNotificationFacade startup/exception-notification wiring used across MainWithJetty, SecurityFilter and the exception mappers.
+    path: .claude/skills/uas-valuereporter-slack-integration/SKILL.md
 
 # Serving Endpoint Binding (KCP SPEC v0.26 §3.12): authoritative manifest URL
 # and authorized MCP representative. Ignored by pre-0.26 verifiers.
