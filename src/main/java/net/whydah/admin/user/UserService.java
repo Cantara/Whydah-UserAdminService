@@ -129,6 +129,10 @@ public class UserService {
 				log.error("getUserIdentity-Not allowed from UIB: {}: {} Using adminUserTokenId {}, userName {}", response.getStatus(), responseBody);
 				//return null;
 				throw AppExceptionCode.MISC_NotAuthorizedException_9992.setDeveloperMessage("getUserIdentity-Not allowed from UIB: {}: {} Using adminUserTokenId {}, userName {}", response.getStatus(), responseBody);
+			case 404:
+				// a definite "no such user" (e.g. deleted), kept apart from failures so callers can act on it
+				log.info("getUserIdentity - no user in UIB with uid={}", uid);
+				throw AppExceptionCode.USER_NOTFOUND_8005;
 			default:
 				log.error("getUserIdentity-Response from UIB: {}: {}", response.getStatus(), responseBody);
 				//throw new AuthenticationFailedException("getUserIdentity failed. Status code " + response.getStatus());
