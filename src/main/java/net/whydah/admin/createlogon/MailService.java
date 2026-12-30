@@ -1,5 +1,6 @@
 package net.whydah.admin.createlogon;
 
+import net.whydah.admin.email.LogMask;
 import static org.slf4j.LoggerFactory.getLogger;
 
 import java.awt.Toolkit;
@@ -120,7 +121,7 @@ public class MailService {
 			task.schedule(milliseconds);
 
 		} catch (Exception e) {
-			log.error("Failed to send mail to {}. Reason {}", toEmail, e.getMessage());
+			log.error("Failed to send mail to {}. Reason {}", LogMask.recipients(toEmail), e.getMessage());
 		}
 	}
 

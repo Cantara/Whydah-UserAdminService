@@ -42,13 +42,14 @@ public class MailSender implements IMailSender {
 		this.smtpFromPersonalname = smtpFromPersonalname;
 		this.smtpFromAddress = smtpFromAddress;
 
-		log.info("email.smtp.host:" + smtpHost);
-		log.info("email.smtp.port:" + smtpPort);
-		log.info("email.smtp.username:" + smtpUsername);
-		log.info("email.smtp.password:" + smtpPassword);
-		log.info("email.smtp.from.address:" + smtpFromAddress);
-		log.info("email.smtp.from.personalname:" + smtpFromPersonalname);
+		// Never log the SMTP password or username: say only whether they are set.
+		log.info("email.smtp.host:{} port:{} username set:{} password set:{} from:{}",
+				smtpHost, smtpPort, isSet(smtpUsername), isSet(smtpPassword), LogMask.address(smtpFromAddress));
 
+	}
+
+	private static boolean isSet(String value) {
+		return value != null && !value.isBlank();
 	}
 
 	public void send(String recipients, String subject, String body) {
@@ -83,9 +84,9 @@ public class MailSender implements IMailSender {
 			message.setSubject(subject);
 			message.setContent(body, "text/html; charset=utf-8");
 			Transport.send(message);
-			log.info("Sent email to " + recipients);
+			log.info("Sent email to {}", LogMask.recipients(recipients));
 		} catch (MessagingException e) {
-			String smtpInfo = "Error sending email. SMTP_HOST=" + smtpHost + ", SMTP_PORT=" + smtpPort + ", smtpUsername=" + smtpUsername + ", subject=" + subject;
+			String smtpInfo = "Error sending email. SMTP_HOST=" + smtpHost + ", SMTP_PORT=" + smtpPort + ", subject=" + subject;
 			if (e.getCause() instanceof AuthenticationFailedException) {
 				log.warn("Failed to send mail due to missconfiguration? Reason {}", e.getCause().getMessage());
 			}
