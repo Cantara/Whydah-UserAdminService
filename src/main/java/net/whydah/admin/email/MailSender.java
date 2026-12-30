@@ -52,7 +52,7 @@ public class MailSender implements IMailSender {
 	}
 
 	public void send(String recipients, String subject, String body) {
-		log.debug("Sending email to recipients={}, subject={}, body={}", recipients, subject, body);
+		log.debug("Sending email, subject={}", subject); // the body can hold a reset link
 		log.info("If you are looking at the previous log statement and no mail get sent: try https://accounts.google.com/DisplayUnlockCaptcha");
 
 		Properties smtpProperties = new Properties();
@@ -62,7 +62,8 @@ public class MailSender implements IMailSender {
 		smtpProperties.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
 		smtpProperties.put("mail.smtp.auth", "true");
 		smtpProperties.put("mail.smtp.port", smtpPort);
-		smtpProperties.put("mail.debug", "true");
+		// mail.debug prints the whole SMTP session, reset links included: off unless -Dmail.debug=true
+		smtpProperties.put("mail.debug", System.getProperty("mail.debug", "false"));
 
 		Session session = Session.getInstance(smtpProperties,
 				new javax.mail.Authenticator() {
