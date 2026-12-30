@@ -77,7 +77,8 @@ public class ApplicationAuthenticationEndpoint  {
     public Response authenticateApplication(@PathParam("stsApplicationtokenId") String callingApplicationtokenId,
                                             @FormParam(CommandAuthenticateApplicationUAS.APP_CREDENTIAL_XML) String appCredentialXml) throws AppException {
 
-        log.info("authenticateApplication - trying to authenticate applicationcredential: {}  callingApplicationtokenId: {}  stsUri: {} ",appCredentialXml, callingApplicationtokenId,stsUri);
+        // the credential XML holds the application secret: never log it
+        log.info("authenticateApplication - callingApplicationtokenId: {}  stsUri: {}", callingApplicationtokenId, stsUri);
 
         // verify stsApplicationtokenId
 //        Boolean stsAuthenticationOK =   new CommandValidateApplicationTokenId(stsUri, callingApplicationtokenId).execute();

@@ -1,5 +1,6 @@
 package net.whydah.admin.auth;
 
+import net.whydah.admin.email.LogMask;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -36,7 +37,7 @@ public class MailingResource {
                                          @FormParam("templateParams") String params,
                                          @FormParam("templateName") String templateName
     		) {
-        log.info("send_scheduled_email - Try to schedule mail user with emailaddress {}", emailaddress);
+        log.info("send_scheduled_email - Try to schedule mail user with emailaddress {}", LogMask.recipients(emailaddress));
         if(templateName!=null && templateName.length()>4) {
         	mailService.send(Long.parseLong(timestamp), emailaddress, subject, params, templateName);
         } else {

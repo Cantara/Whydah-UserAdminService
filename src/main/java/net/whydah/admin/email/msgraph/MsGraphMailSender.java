@@ -1,5 +1,6 @@
 package net.whydah.admin.email.msgraph;
 
+import net.whydah.admin.email.LogMask;
 import com.exoreaction.notification.SlackNotificationFacade;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.microsoft.aad.msal4j.IAuthenticationResult;
@@ -81,34 +82,7 @@ public class MsGraphMailSender implements IMailSender {
 	}
 
 	private String maskRecipients(String recipients) {
-		if (recipients == null || recipients.isEmpty()) {
-			return "";
-		}
-		StringBuilder sb = new StringBuilder();
-		for (String raw : recipients.split(",")) {
-			String addr = raw == null ? "" : raw.trim();
-			if (addr.isEmpty()) {
-				continue;
-			}
-			if (sb.length() > 0) {
-				sb.append(",");
-			}
-			sb.append(maskOne(addr));
-		}
-		return sb.toString();
-	}
-
-	private String maskOne(String address) {
-		int at = address.indexOf('@');
-		if (at <= 0) {
-			return "***";
-		}
-		String local = address.substring(0, at);
-		String domain = address.substring(at);
-		if (local.length() <= 2) {
-			return local.charAt(0) + "*" + domain;
-		}
-		return local.charAt(0) + "***" + local.charAt(local.length() - 1) + domain;
+		return LogMask.recipients(recipients);
 	}
 
 	@Override
@@ -147,7 +121,8 @@ public class MsGraphMailSender implements IMailSender {
 				}
 			}.get(), false);
 			
-			log.debug("Send payload {} with access token {}, scopes {}", mapper.writeValueAsString(payload), result.accessToken(), result.scopes());
+			// the payload holds the addresses and the body (reset links); the access token is a secret
+			log.debug("Sending mail via MS Graph, subject={}, recipients={}, scopes={}", subject, maskRecipients(recipients), result.scopes());
 			
 			HttpConnectionHelper.Response response = HttpConnectionHelper.post("https://graph.microsoft.com/v1.0/users/" + fromAddress + "/sendMail", result.accessToken(), mapper.writeValueAsBytes(payload));
 			if(response.getResponseCode() == 200 || response.getResponseCode() == 202) {
